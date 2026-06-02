@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>十六观息 · 安那般那</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a1014;
+    --ink-2:#10202a;
+    --jade:#8fe0c4;
+    --jade-soft:#bdf0db;
+    --jade-deep:#3d7a68;
+    --gold:#d9b06a;
+    --gold-soft:#ecd6a8;
+    --text:#ece7d8;
+    --text-dim:#8fa3a0;
+    --line:rgba(143,224,196,.18);
+    --serif:"Noto Serif SC", "Songti SC", "STSong", serif;
+    --brush:"Ma Shan Zheng", var(--serif);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:var(--serif);
+    color:var(--text);
+    background:
+      radial-gradient(1200px 700px at 50% -10%, #16323a 0%, rgba(22,50,58,0) 55%),
+      radial-gradient(900px 900px at 50% 120%, #0e2730 0%, rgba(14,39,48,0) 60%),
+      linear-gradient(180deg, #0c1519 0%, #070d10 100%);
+    background-attachment:fixed;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* subtle grain */
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.04;z-index:50;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  #app{position:relative;height:100%;width:100%;max-width:520px;margin:0 auto;overflow:hidden}
+  .screen{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    padding:28px 26px calc(28px + env(safe-area-inset-bottom));
+    opacity:0;visibility:hidden;transition:opacity .6s ease;
+    overflow-y:auto;
+  }
+  .screen.active{opacity:1;visibility:visible}
+
+  /* ---------- HOME ---------- */
+  .home-top{margin-top:18px;text-align:center}
+  .brush-title{font-family:var(--brush);font-size:64px;color:var(--jade-soft);letter-spacing:.06em;line-height:1;
+    text-shadow:0 0 30px rgba(143,224,196,.35)}
+  .sub-title{margin-top:10px;font-size:13px;letter-spacing:.5em;color:var(--gold-soft);padding-left:.5em}
+  .source{margin-top:6px;font-size:11px;color:var(--text-dim);letter-spacing:.15em}
+
+  .groups{margin-top:30px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .group-card{
+    border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+    background:linear-gradient(135deg, rgba(143,224,196,.05), rgba(255,255,255,.012));
+    backdrop-filter:blur(2px);
+  }
+  .group-head{display:flex;align-items:baseline;gap:12px}
+  .group-num{font-family:var(--brush);font-size:30px;color:var(--gold)}
+  .group-name{font-size:17px;color:var(--text);letter-spacing:.1em}
+  .group-en{font-size:11px;color:var(--text-dim);letter-spacing:.12em;margin-left:auto}
+  .group-list{margin-top:10px;font-size:12.5px;color:var(--text-dim);line-height:1.9;letter-spacing:.04em}
+  .group-list b{color:var(--jade);font-weight:500}
+
+  .home-actions{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+  .btn{
+    border:none;border-radius:40px;cursor:pointer;font-family:var(--serif);
+    font-size:16px;letter-spacing:.3em;padding:17px;color:var(--ink);font-weight:600;
+    background:linear-gradient(135deg,var(--jade-soft),var(--jade) 60%,var(--jade-deep));
+    box-shadow:0 8px 30px rgba(143,224,196,.25);transition:transform .2s, box-shadow .2s;
+    padding-left:calc(.3em + 17px);
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text-dim);
+    box-shadow:none;font-weight:400;font-size:13.5px;padding:13px;letter-spacing:.25em}
+
+  /* ---------- SETTINGS ---------- */
+  .panel-title{font-family:var(--brush);font-size:34px;color:var(--jade-soft);text-align:center;margin-top:12px}
+  .setting{margin-top:22px}
+  .setting-label{display:flex;justify-content:space-between;font-size:14px;color:var(--text);letter-spacing:.06em;margin-bottom:10px}
+  .setting-label .val{color:var(--gold);font-feature-settings:"tnum";font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;width:100%;height:3px;border-radius:3px;
+    background:linear-gradient(90deg,var(--jade-deep),var(--jade));outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+    background:var(--jade-soft);box-shadow:0 0 14px rgba(143,224,196,.7);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border:none;border-radius:50%;background:var(--jade-soft);box-shadow:0 0 14px rgba(143,224,196,.7)}
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;margin-top:20px;
+    font-size:14px;color:var(--text);letter-spacing:.06em}
+  .toggle-row small{display:block;color:var(--text-dim);font-size:11px;letter-spacing:.02em;margin-top:3px}
+  .switch{position:relative;width:50px;height:28px;flex:none;margin-left:14px}
+  .switch input{display:none}
+  .slider-tg{position:absolute;inset:0;border-radius:30px;background:rgba(255,255,255,.08);
+    border:1px solid var(--line);transition:.3s;cursor:pointer}
+  .slider-tg::before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;left:4px;top:3px;
+    background:var(--text-dim);transition:.3s}
+  .switch input:checked + .slider-tg{background:rgba(143,224,196,.25);border-color:var(--jade)}
+  .switch input:checked + .slider-tg::before{transform:translateX(22px);background:var(--jade-soft)}
+  .est{margin-top:24px;text-align:center;font-size:12px;color:var(--text-dim);letter-spacing:.1em}
+  .est b{color:var(--gold);font-size:15px}
+  .vselect{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);
+    font-family:var(--serif);font-size:14px;padding:13px 14px;border-radius:12px;letter-spacing:.04em;
+    -webkit-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238fa3a0' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 16px center}
+  .vselect option{background:#10202a;color:var(--text)}
+  .audition{background:rgba(143,224,196,.14);border:1px solid var(--jade);color:var(--jade-soft);
+    font-family:var(--serif);font-size:12px;letter-spacing:.25em;padding:6px 18px;border-radius:20px;cursor:pointer;
+    padding-left:calc(.25em + 18px)}
+  .audition:active{transform:scale(.96)}
+  .vhint{font-size:11px;color:var(--text-dim);letter-spacing:.02em;margin-top:9px;line-height:1.8}
+  .back-link{position:absolute;top:24px;left:22px;font-size:13px;color:var(--text-dim);background:none;border:none;cursor:pointer;letter-spacing:.2em}
+
+  /* ---------- PRACTICE ---------- */
+  #practice{justify-content:space-between;align-items:center;padding-top:24px}
+  .p-top{width:100%;text-align:center}
+  .p-progress{display:flex;justify-content:center;gap:5px;margin-bottom:18px;flex-wrap:wrap;max-width:340px;margin-left:auto;margin-right:auto}
+  .dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.13);transition:.4s}
+  .dot.done{background:var(--jade-deep)}
+  .dot.cur{background:var(--jade-soft);box-shadow:0 0 10px var(--jade);transform:scale(1.4)}
+  .p-group{font-size:12px;color:var(--gold-soft);letter-spacing:.4em;padding-left:.4em}
+  .p-count{font-size:11px;color:var(--text-dim);letter-spacing:.2em;margin-top:8px}
+
+  .orb-wrap{position:relative;width:300px;height:300px;display:flex;align-items:center;justify-content:center;margin:10px 0}
+  .orb-glow{position:absolute;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle, rgba(143,224,196,.45) 0%, rgba(143,224,196,.08) 45%, transparent 70%);
+    transform:scale(.55);transition:transform var(--phase,4s) cubic-bezier(.4,0,.5,1);filter:blur(6px)}
+  .orb{position:absolute;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle at 38% 32%, var(--jade-soft), var(--jade) 45%, var(--jade-deep) 100%);
+    box-shadow:0 0 50px rgba(143,224,196,.5), inset 0 0 40px rgba(255,255,255,.25);
+    transform:scale(.6);transition:transform var(--phase,4s) cubic-bezier(.4,0,.5,1);
+    display:flex;align-items:center;justify-content:center}
+  .orb-ring{position:absolute;width:230px;height:230px;border-radius:50%;border:1px solid var(--line);
+    transform:scale(.6);transition:transform var(--phase,4s) cubic-bezier(.4,0,.5,1)}
+  /* expand state */
+  .orb-wrap.expand .orb-glow{transform:scale(1.05)}
+  .orb-wrap.expand .orb{transform:scale(1.18)}
+  .orb-wrap.expand .orb-ring{transform:scale(1.12)}
+  .phase-word{font-family:var(--brush);font-size:40px;color:var(--ink);text-shadow:0 1px 6px rgba(255,255,255,.4);
+    opacity:.92;z-index:2}
+
+  .p-mid{text-align:center;min-height:96px}
+  .breath-no{font-size:12px;color:var(--gold);letter-spacing:.35em;padding-left:.35em}
+  .breath-title{font-size:26px;color:var(--jade-soft);letter-spacing:.18em;margin-top:6px;padding-left:.18em}
+  .breath-desc{font-size:13.5px;color:var(--text-dim);line-height:1.8;margin-top:12px;max-width:330px;letter-spacing:.03em}
+
+  .p-controls{display:flex;align-items:center;justify-content:center;gap:26px;width:100%;margin-top:6px}
+  .ctrl{background:none;border:none;color:var(--text-dim);cursor:pointer;font-family:var(--serif);
+    font-size:13px;letter-spacing:.15em;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .ctrl svg{width:24px;height:24px;stroke:var(--text-dim);fill:none;stroke-width:1.6}
+  .ctrl-main{width:70px;height:70px;border-radius:50%;border:1px solid var(--jade);
+    background:rgba(143,224,196,.12);display:flex;align-items:center;justify-content:center}
+  .ctrl-main svg{width:30px;height:30px;stroke:var(--jade-soft)}
+  .ctrl-main svg.fill{fill:var(--jade-soft)}
+
+  /* ---------- COMPLETE ---------- */
+  #done{align-items:center;justify-content:center;text-align:center}
+  .done-mark{font-family:var(--brush);font-size:80px;color:var(--jade-soft);text-shadow:0 0 40px rgba(143,224,196,.4)}
+  .done-text{font-size:16px;color:var(--text);letter-spacing:.25em;margin-top:18px;line-height:2}
+  .done-sub{font-size:12.5px;color:var(--text-dim);letter-spacing:.1em;margin-top:10px;line-height:2;max-width:320px}
+
+  .fade-in{animation:fade .9s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <section id="home" class="screen active">
+    <div class="home-top fade-in">
+      <div class="brush-title">十六觀息</div>
+      <div class="sub-title">安那般那 · 入出息念</div>
+      <div class="source">十六口气息 · 四念处</div>
+    </div>
+    <div class="groups" id="groupsView"></div>
+    <div class="home-actions">
+      <button class="btn" onclick="App.start()">开 始 静 坐</button>
+      <button class="btn ghost" onclick="Nav.go('settings')">呼 吸 与 引 导 设 置</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="screen">
+    <button class="back-link" onclick="Nav.go('home')">‹ 返回</button>
+    <div class="panel-title">調 息</div>
+
+    <div class="setting">
+      <div class="setting-label"><span>吸气时长</span><span class="val"><span id="vInhale">4</span> 秒</span></div>
+      <input type="range" id="sInhale" min="2" max="10" step="1" value="4">
+    </div>
+    <div class="setting">
+      <div class="setting-label"><span>吸气后停顿</span><span class="val"><span id="vHoldIn">1</span> 秒</span></div>
+      <input type="range" id="sHoldIn" min="0" max="8" step="1" value="1">
+    </div>
+    <div class="setting">
+      <div class="setting-label"><span>呼气时长</span><span class="val"><span id="vExhale">6</span> 秒</span></div>
+      <input type="range" id="sExhale" min="2" max="12" step="1" value="6">
+    </div>
+    <div class="setting">
+      <div class="setting-label"><span>呼气后停顿</span><span class="val"><span id="vHoldOut">0</span> 秒</span></div>
+      <input type="range" id="sHoldOut" min="0" max="8" step="1" value="0">
+    </div>
+    <div class="setting">
+      <div class="setting-label"><span>每口气的呼吸次数</span><span class="val"><span id="vCycles">4</span> 次</span></div>
+      <input type="range" id="sCycles" min="1" max="12" step="1" value="4">
+    </div>
+
+    <div class="toggle-row">
+      <div>中文语音引导<small>每口气开始时朗读经文指引</small></div>
+      <label class="switch"><input type="checkbox" id="tVoice" checked><span class="slider-tg"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div>逐次轻声「吸 / 呼」<small>每个呼吸循环跟随提示</small></div>
+      <label class="switch"><input type="checkbox" id="tCue"><span class="slider-tg"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div>环境音乐<small>持续柔音 + 引磬钟声</small></div>
+      <label class="switch"><input type="checkbox" id="tMusic" checked><span class="slider-tg"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div>本地语音包<small>读取 voices 文件夹中预生成的语音（最自然，离线）</small></div>
+      <label class="switch"><input type="checkbox" id="tPack"><span class="slider-tg"></span></label>
+    </div>
+
+    <div id="voiceBox">
+      <div class="setting-label" style="margin-top:28px;align-items:center">
+        <span>引导嗓音</span>
+        <button id="auditionBtn" class="audition">试 听</button>
+      </div>
+      <select id="voiceSelect" class="vselect"></select>
+      <div class="vhint" id="voiceHint"></div>
+
+      <div class="setting" style="margin-top:18px">
+        <div class="setting-label"><span>语速（越小越慢柔）</span><span class="val"><span id="vRate">0.72</span></span></div>
+        <input type="range" id="sRate" min="0.5" max="1" step="0.02" value="0.72">
+      </div>
+      <div class="setting">
+        <div class="setting-label"><span>音调（越小越低沉）</span><span class="val"><span id="vPitch">0.92</span></span></div>
+        <input type="range" id="sPitch" min="0.6" max="1.2" step="0.02" value="0.92">
+      </div>
+    </div>
+
+    <div class="est">一次完整练习约 <b id="estMin">—</b> 分钟</div>
+    <div style="height:24px"></div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="practice" class="screen">
+    <div class="p-top">
+      <div class="p-progress" id="progressDots"></div>
+      <div class="p-group" id="pGroup">观身</div>
+      <div class="p-count" id="pCount">第 1 / 4 次呼吸</div>
+    </div>
+
+    <div class="orb-wrap" id="orbWrap">
+      <div class="orb-ring"></div>
+      <div class="orb-glow"></div>
+      <div class="orb"><span class="phase-word" id="phaseWord">预备</span></div>
+    </div>
+
+    <div class="p-mid">
+      <div class="breath-no" id="breathNo">第一口气息</div>
+      <div class="breath-title" id="breathTitle">觉知长息</div>
+      <div class="breath-desc" id="breathDesc"></div>
+    </div>
+
+    <div class="p-controls">
+      <button class="ctrl" onclick="App.prev()">
+        <svg viewBox="0 0 24 24"><path d="M18 6L8 12l10 6V6z"/><line x1="6" y1="5" x2="6" y2="19"/></svg>上一口
+      </button>
+      <button class="ctrl" onclick="App.toggle()">
+        <span class="ctrl-main"><svg id="playIcon" viewBox="0 0 24 24"><rect x="7" y="6" width="3.5" height="12" class="fill" stroke="none"/><rect x="14" y="6" width="3.5" height="12" class="fill" stroke="none"/></svg></span>
+      </button>
+      <button class="ctrl" onclick="App.next()">
+        <svg viewBox="0 0 24 24"><path d="M6 6l10 6-10 6V6z"/><line x1="18" y1="5" x2="18" y2="19"/></svg>下一口
+      </button>
+    </div>
+    <button class="back-link" onclick="App.exit()">‹ 结束</button>
+  </section>
+
+  <!-- DONE -->
+  <section id="done" class="screen">
+    <div class="done-mark">圓</div>
+    <div class="done-text">十六观息已圆满</div>
+    <div class="done-sub">愿此刻的平和留在身心之中。<br>慢慢张开双眼，回到当下。</div>
+    <div style="height:40px"></div>
+    <button class="btn" style="width:80%" onclick="Nav.go('home')">回 到 首 页</button>
+  </section>
+
+</div>
+
+<script>
+/* ========== 数据：十六口气息 ========== */
+const GROUPS = [
+  {num:"壹", name:"观身", en:"BODY", range:[1,4]},
+  {num:"贰", name:"观受", en:"FEELING", range:[5,8]},
+  {num:"叁", name:"观心", en:"MIND", range:[9,12]},
+  {num:"肆", name:"观法", en:"DHARMA", range:[13,16]},
+];
+const CN_NO = ["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六"];
+const BREATHS = [
+  {g:0,t:"觉知长息",d:"吸入长的气息时，知道自己在吸入长的气息；呼出长的气息时，知道自己在呼出长的气息。",
+   guide:"第一口气息。吸入长的气息时，知道自己在吸入长的气息；呼出长的气息时，知道自己在呼出长的气息。"},
+  {g:0,t:"觉知短息",d:"吸入短的气息时，知道自己在吸入短的气息；呼出短的气息时，知道自己在呼出短的气息。",
+   guide:"第二口气息。吸入短的气息时，知道自己在吸入短的气息；呼出短的气息时，知道自己在呼出短的气息。"},
+  {g:0,t:"觉观全身",d:"吸入气息时，觉观全身；呼出气息时，也觉观全身。",
+   guide:"第三口气息。吸气时觉观全身，呼气时也觉观全身。"},
+  {g:0,t:"安定身体",d:"吸入气息时，令身体安静平和；呼出时，也令身体安静平和。",
+   guide:"第四口气息。吸气时令身体安静平和，呼气时也令身体安静平和。"},
+  {g:1,t:"生起喜悦",d:"吸入气息时，感到喜悦；呼出气息时，也感到喜悦。",
+   guide:"第五口气息。吸气时感到喜悦，呼气时也感到喜悦。"},
+  {g:1,t:"生起快乐",d:"吸入气息时，感到快乐；呼出气息时，也感到快乐。",
+   guide:"第六口气息。吸气时感到快乐，呼气时也感到快乐。"},
+  {g:1,t:"觉观感受",d:"吸气时觉观心内的活动（即感受）；呼气时，也觉观心内的活动。",
+   guide:"第七口气息。吸气时觉观心内的活动，呼气时也觉观心内的活动。"},
+  {g:1,t:"平伏感受",d:"吸气时将心内的活动平静下来；呼气时，也将其平静下来。",
+   guide:"第八口气息。吸气时把心内的活动平静下来，呼气时也把它平静下来。"},
+  {g:2,t:"觉观心念",d:"吸气时觉观自己的心念；呼气时，也觉观自己的心念。",
+   guide:"第九口气息。吸气时觉观自己的心念，呼气时也觉观自己的心念。"},
+  {g:2,t:"喜悦其心",d:"吸气时令心念轻快平和；呼气时，也令心念轻快平和。",
+   guide:"第十口气息。吸气时令心念轻快平和，呼气时也令心念轻快平和。"},
+  {g:2,t:"集中心念",d:"吸气时集中自己的心念；呼气时，也集中自己的心念。",
+   guide:"第十一口气息。吸气时集中自己的心念，呼气时也集中自己的心念。"},
+  {g:2,t:"释放心念",d:"吸气时释放自己的心念；呼气时，也释放自己的心念。",
+   guide:"第十二口气息。吸气时释放自己的心念，呼气时也释放自己的心念。"},
+  {g:3,t:"观无常",d:"吸气时观照万法的无常性体；呼气时，也观照万法的无常。",
+   guide:"第十三口气息。吸气时观照万法的无常，呼气时也观照万法的无常。"},
+  {g:3,t:"观坏灭",d:"吸气时观照万法的坏灭；呼气时，也观照万法的坏灭。",
+   guide:"第十四口气息。吸气时观照万法的坏灭，呼气时也观照万法的坏灭。"},
+  {g:3,t:"观解脱",d:"吸气时观想解脱；呼气时，也观想解脱。",
+   guide:"第十五口气息。吸气时观想解脱，呼气时也观想解脱。"},
+  {g:3,t:"观舍离",d:"吸气时观想舍离放下；呼气时，也观想舍离放下。",
+   guide:"第十六口气息。吸气时观想舍离放下，呼气时也观想舍离放下。"},
+];
+
+/* ========== 设置 ========== */
+const Settings = {
+  inhale:4, holdIn:1, exhale:6, holdOut:0, cycles:4,
+  voice:true, cue:false, music:true,
+  voiceURI:'', rate:0.72, pitch:0.92,
+  pack:false, packBase:'voices/',
+};
+
+/* ========== 屏幕导航 ========== */
+const Nav = {
+  go(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+};
+
+/* ========== 渲染首页四组 ========== */
+function renderGroups(){
+  const wrap = document.getElementById('groupsView');
+  wrap.innerHTML = GROUPS.map((g,gi)=>{
+    const items = BREATHS.map((b,i)=>({b,i})).filter(x=>x.b.g===gi)
+      .map(x=>`${CN_NO[x.i]}·<b>${x.b.t}</b>`).join('　');
+    return `<div class="group-card fade-in" style="animation-delay:${gi*.08}s">
+      <div class="group-head">
+        <span class="group-num">${g.num}</span>
+        <span class="group-name">${g.name}</span>
+        <span class="group-en">${g.en}</span>
+      </div>
+      <div class="group-list">${items}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ========== 音频引擎（Web Audio 实时合成） ========== */
+const Audio = {
+  ctx:null, drone:null, bell:null,
+  init(){
+    if(this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new AC();
+  },
+  resume(){ if(this.ctx && this.ctx.state==='suspended') this.ctx.resume(); },
+  startDrone(){
+    if(!Settings.music) return;
+    this.init(); this.resume();
+    if(this.drone) return;
+    const ctx=this.ctx, now=ctx.currentTime;
+    const master=ctx.createGain(); master.gain.value=0; master.connect(ctx.destination);
+    master.gain.linearRampToValueAtTime(0.10, now+4);
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=600; lp.connect(master);
+    // 柔和的持续和声（低八度 + 五度）
+    const freqs=[110, 164.81, 220, 277.18]; // A2 E3 A3 C#4 — 温暖的大三和弦
+    const oscs=[];
+    freqs.forEach((f,i)=>{
+      const o=ctx.createOscillator(); o.type='sine'; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.value=(i===0?0.5:0.22)/freqs.length;
+      // 极慢的颤动，呼吸般起伏
+      const lfo=ctx.createOscillator(); lfo.frequency.value=0.05+i*0.013;
+      const lfoG=ctx.createGain(); lfoG.gain.value=g.gain.value*0.5;
+      lfo.connect(lfoG); lfoG.connect(g.gain); lfo.start();
+      o.connect(g); g.connect(lp); o.start();
+      oscs.push(o,lfo);
+    });
+    this.drone={master,oscs};
+  },
+  stopDrone(){
+    if(!this.drone) return;
+    const {master,oscs}=this.drone, now=this.ctx.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.linearRampToValueAtTime(0, now+2);
+    setTimeout(()=>{ try{oscs.forEach(o=>o.stop());}catch(e){} }, 2200);
+    this.drone=null;
+  },
+  // 引磬钟声：FM 合成 + 长衰减
+  bellTone(){
+    if(!Settings.music || !this.ctx) return;
+    this.resume();
+    const ctx=this.ctx, now=ctx.currentTime;
+    const out=ctx.createGain(); out.gain.value=0.0001; out.connect(ctx.destination);
+    const partials=[1, 2.76, 5.4, 8.93];
+    const amps=[1, .5, .3, .15];
+    partials.forEach((p,i)=>{
+      const o=ctx.createOscillator(); o.type='sine'; o.frequency.value=523.25*p; // C5 钟基
+      const g=ctx.createGain(); g.gain.value=amps[i]*0.18;
+      o.connect(g); g.connect(out); o.start(now); o.stop(now+6);
+    });
+    out.gain.setValueAtTime(0.0001, now);
+    out.gain.exponentialRampToValueAtTime(0.6, now+0.02);
+    out.gain.exponentialRampToValueAtTime(0.0001, now+5.5);
+  }
+};
+
+/* ========== 语音引导 ========== */
+const Voice = {
+  list:[], best:null, ready:false,
+  // 评分：偏好神经网络 / 在线 / 增强音色，听感更自然温柔
+  score(v){
+    const n=(v.name||'').toLowerCase();
+    let s=0;
+    if(/zh[-_]cn/i.test(v.lang)) s+=40; else if(/^zh/i.test(v.lang)) s+=20;
+    if(n.includes('google')) s+=50;                                   // Chrome 在线神经音
+    if(/xiaoxiao|xiaoyi|yunxi|yunyang|xiaomo|晓晓|晓伊|云希|云扬/.test(n)) s+=48; // 微软神经音
+    if(/enhanced|premium|neural|natural|增强|高级|プレミアム/.test(n)) s+=35;
+    if(/tingting|婷婷|meijia|美佳|sinji|panpan|lili/.test(n)) s+=22;   // 苹果系
+    if(/female|女/.test(n)) s+=8;
+    if(v.localService===false) s+=15;                                 // 在线音通常更自然
+    return s;
+  },
+  init(cb){
+    if(!('speechSynthesis' in window)) return;
+    const load=()=>{
+      const vs=speechSynthesis.getVoices().filter(v=>/^zh/i.test(v.lang));
+      if(!vs.length){ if(cb) cb(); return; }
+      vs.sort((a,b)=>this.score(b)-this.score(a));
+      this.list=vs; this.best=vs[0]; this.ready=true;
+      if(!Settings.voiceURI && this.best) Settings.voiceURI=this.best.voiceURI;
+      if(cb) cb();
+    };
+    load();
+    speechSynthesis.onvoiceschanged=load;
+  },
+  current(){ return this.list.find(v=>v.voiceURI===Settings.voiceURI) || this.best; },
+  say(text, rate){
+    if(!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='zh-CN';
+    u.rate=(rate!=null?rate:Settings.rate);
+    u.pitch=Settings.pitch; u.volume=1;
+    const v=this.current(); if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  },
+  stop(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }
+};
+
+/* ========== 练习主控（状态机） ========== */
+const App = {
+  idx:0, cycle:0, phase:'idle', running:false, timer:null, phaseEndsAt:0, remaining:0, clip:null,
+
+  // 优先播放本地语音包文件；缺文件或未启用则回退到浏览器语音
+  speak(file, text, rate){
+    if(Settings.pack){
+      this.stopClip();
+      try{
+        const a=new window.Audio(Settings.packBase+file);
+        a.volume=1;
+        a.onerror=()=>{ Voice.say(text, rate); };
+        const p=a.play();
+        if(p&&p.catch) p.catch(()=>{ Voice.say(text, rate); });
+        this.clip=a;
+        return;
+      }catch(e){ Voice.say(text, rate); return; }
+    }
+    Voice.say(text, rate);
+  },
+  stopClip(){ if(this.clip){ try{this.clip.pause(); this.clip.currentTime=0;}catch(e){} this.clip=null; } },
+
+  start(){
+    Audio.init(); Audio.resume(); Voice.init();
+    this.idx=0; this.cycle=0; this.running=true;
+    Nav.go('practice');
+    buildDots();
+    Audio.startDrone();
+    setPlayIcon(true);
+    this.loadBreath(true);
+  },
+
+  loadBreath(first){
+    const b=BREATHS[this.idx];
+    this.cycle=0;
+    document.getElementById('breathNo').textContent=`第${CN_NO[this.idx]}口气息`;
+    document.getElementById('breathTitle').textContent=b.t;
+    document.getElementById('breathDesc').textContent=b.d;
+    document.getElementById('pGroup').textContent=GROUPS[b.g].name;
+    updateDots();
+    updateCount();
+    // 开始前的引导
+    this.phase='intro';
+    setPhaseWord('预备', 'shrink');
+    Voice.stop(); this.stopClip();
+    if(Settings.voice && this.running){ Audio.bellTone(); this.speak('breath'+(this.idx+1)+'.mp3', b.guide); }
+    else if(this.running){ Audio.bellTone(); }
+    // 引导朗读约需时间，留出预备停顿后进入循环
+    const prep = Settings.voice ? 6000 : 2200;
+    this.schedule(prep, ()=>this.beginCycle());
+  },
+
+  beginCycle(){
+    if(!this.running) return;
+    if(this.cycle>=Settings.cycles){ this.advance(); return; }
+    this.cycle++;
+    updateCount();
+    this.runPhase('inhale');
+  },
+
+  runPhase(phase){
+    if(!this.running) return;
+    this.phase=phase;
+    const orb=document.getElementById('orbWrap');
+    const setDur=s=>orb.style.setProperty('--phase', s+'s');
+
+    if(phase==='inhale'){
+      setDur(Settings.inhale);
+      orb.classList.add('expand');
+      setPhaseWord('吸');
+      if(Settings.cue) this.speak('in.mp3','吸气', 1);
+      this.schedule(Settings.inhale*1000, ()=> this.runPhase(Settings.holdIn>0?'holdIn':'exhale'));
+    }
+    else if(phase==='holdIn'){
+      setPhaseWord('停');
+      this.schedule(Settings.holdIn*1000, ()=>this.runPhase('exhale'));
+    }
+    else if(phase==='exhale'){
+      setDur(Settings.exhale);
+      orb.classList.remove('expand');
+      setPhaseWord('呼');
+      if(Settings.cue) this.speak('out.mp3','呼气', 1);
+      this.schedule(Settings.exhale*1000, ()=> this.runPhase(Settings.holdOut>0?'holdOut':'cycleEnd'));
+    }
+    else if(phase==='holdOut'){
+      setPhaseWord('停');
+      this.schedule(Settings.holdOut*1000, ()=>this.runPhase('cycleEnd'));
+    }
+    else if(phase==='cycleEnd'){
+      this.beginCycle();
+    }
+  },
+
+  advance(){
+    if(this.idx>=BREATHS.length-1){ this.finish(); return; }
+    this.idx++;
+    this.loadBreath();
+  },
+
+  // ---- 定时器（支持暂停/恢复剩余时间）----
+  schedule(ms, fn){
+    clearTimeout(this.timer);
+    this._fn=fn; this.phaseEndsAt=Date.now()+ms;
+    this.timer=setTimeout(()=>{ this._fn && this._fn(); }, ms);
+  },
+
+  toggle(){ this.running ? this.pause() : this.resume(); },
+
+  pause(){
+    this.running=false;
+    clearTimeout(this.timer);
+    this.remaining=Math.max(0, this.phaseEndsAt-Date.now());
+    Voice.stop(); this.stopClip();
+    Audio.stopDrone();
+    document.getElementById('orbWrap').style.setProperty('--phase','1s');
+    setPlayIcon(false);
+    setPhaseWord('暂停','shrink');
+  },
+
+  resume(){
+    this.running=true;
+    Audio.startDrone();
+    setPlayIcon(true);
+    const orb=document.getElementById('orbWrap');
+    orb.style.setProperty('--phase', (this.phase==='inhale'?Settings.inhale:this.phase==='exhale'?Settings.exhale:1)+'s');
+    if(this.phase==='inhale') setPhaseWord('吸');
+    else if(this.phase==='exhale') setPhaseWord('呼');
+    else if(this.phase==='holdIn'||this.phase==='holdOut') setPhaseWord('停');
+    else setPhaseWord('预备','shrink');
+    // 用剩余时间继续
+    if(this._fn && this.remaining>0){ this.schedule(this.remaining, this._fn); }
+    else if(this._fn){ this._fn(); }
+  },
+
+  next(){
+    Voice.stop(); this.stopClip(); clearTimeout(this.timer);
+    if(!this.running){ this.running=true; Audio.startDrone(); setPlayIcon(true); }
+    if(this.idx>=BREATHS.length-1){ this.finish(); return; }
+    this.idx++; this.loadBreath();
+  },
+  prev(){
+    Voice.stop(); this.stopClip(); clearTimeout(this.timer);
+    if(!this.running){ this.running=true; Audio.startDrone(); setPlayIcon(true); }
+    this.idx=Math.max(0,this.idx-1); this.loadBreath();
+  },
+
+  exit(){
+    this.running=false; clearTimeout(this.timer);
+    Voice.stop(); this.stopClip(); Audio.stopDrone();
+    document.getElementById('orbWrap').classList.remove('expand');
+    Nav.go('home');
+  },
+
+  finish(){
+    this.running=false; clearTimeout(this.timer);
+    Voice.stop(); this.stopClip();
+    if(Settings.voice) this.speak('done.mp3', '十六观息已圆满。愿你安住于此刻的平和。');
+    Audio.bellTone();
+    setTimeout(()=>Audio.stopDrone(), 1500);
+    document.getElementById('orbWrap').classList.remove('expand');
+    Nav.go('done');
+  }
+};
+
+/* ========== UI 辅助 ========== */
+function setPhaseWord(w, mode){
+  document.getElementById('phaseWord').textContent=w;
+}
+function setPlayIcon(playing){
+  const i=document.getElementById('playIcon');
+  i.innerHTML = playing
+    ? '<rect x="7" y="6" width="3.5" height="12" class="fill" stroke="none"/><rect x="14" y="6" width="3.5" height="12" class="fill" stroke="none"/>'
+    : '<path d="M8 5v14l11-7z" class="fill" stroke="none"/>';
+}
+function buildDots(){
+  const p=document.getElementById('progressDots');
+  p.innerHTML=BREATHS.map((_,i)=>`<span class="dot" data-i="${i}"></span>`).join('');
+}
+function updateDots(){
+  document.querySelectorAll('.dot').forEach((d,i)=>{
+    d.className='dot'+(i<App.idx?' done':'')+(i===App.idx?' cur':'');
+  });
+}
+function updateCount(){
+  document.getElementById('pCount').textContent=`第 ${Math.max(1,App.cycle)} / ${Settings.cycles} 次呼吸`;
+}
+
+/* ========== 设置面板绑定 ========== */
+function bindSettings(){
+  const map=[
+    ['sInhale','vInhale','inhale'],['sHoldIn','vHoldIn','holdIn'],
+    ['sExhale','vExhale','exhale'],['sHoldOut','vHoldOut','holdOut'],
+    ['sCycles','vCycles','cycles']
+  ];
+  map.forEach(([s,v,key])=>{
+    const el=document.getElementById(s);
+    el.addEventListener('input',()=>{
+      Settings[key]=+el.value;
+      document.getElementById(v).textContent=el.value;
+      updateEst();
+    });
+  });
+  const tg=[['tVoice','voice'],['tCue','cue'],['tMusic','music'],['tPack','pack']];
+  tg.forEach(([id,key])=>{
+    const el=document.getElementById(id);
+    el.checked=Settings[key];
+    el.addEventListener('change',()=>{ Settings[key]=el.checked; });
+  });
+  // 嗓音选择
+  document.getElementById('voiceSelect').addEventListener('change',e=>{ Settings.voiceURI=e.target.value; });
+  // 语速 / 音调
+  const rEl=document.getElementById('sRate');
+  rEl.addEventListener('input',()=>{ Settings.rate=+rEl.value; document.getElementById('vRate').textContent=(+rEl.value).toFixed(2); });
+  const pEl=document.getElementById('sPitch');
+  pEl.addEventListener('input',()=>{ Settings.pitch=+pEl.value; document.getElementById('vPitch').textContent=(+pEl.value).toFixed(2); });
+  // 试听
+  document.getElementById('auditionBtn').addEventListener('click',()=>{
+    Audio.resume();
+    Voice.say('吸气，觉观全身；呼气，令身体安静平和。');
+  });
+}
+
+function populateVoices(){
+  const sel=document.getElementById('voiceSelect');
+  const hint=document.getElementById('voiceHint');
+  if(!sel) return;
+  if(!Voice.list.length){
+    sel.innerHTML='<option>（未检测到中文语音）</option>';
+    hint.textContent='当前浏览器没有可用的中文语音，引导会使用默认嗓音。建议改用 Chrome / Edge / Safari，或在系统语音设置中下载中文语音包。';
+    return;
+  }
+  sel.innerHTML=Voice.list.map(v=>{
+    const tag=(v.localService===false?' · 在线':'');
+    return `<option value="${v.voiceURI}">${v.name}${tag}</option>`;
+  }).join('');
+  sel.value=Settings.voiceURI || (Voice.best&&Voice.best.voiceURI) || '';
+  hint.innerHTML='已自动挑选听感较自然的音色。标「在线」的通常更柔和（需联网）。<br>苹果设备可在「设置 → 辅助功能 → 朗读内容 → 声音 → 中文」里下载“增强/高级”语音，最自然。';
+}
+function updateEst(){
+  const perCycle=Settings.inhale+Settings.holdIn+Settings.exhale+Settings.holdOut;
+  const prep=Settings.voice?6.0:2.2;
+  const total=BREATHS.length*(prep+perCycle*Settings.cycles);
+  document.getElementById('estMin').textContent=Math.round(total/60);
+}
+
+/* ========== 初始化 ========== */
+renderGroups();
+bindSettings();
+updateEst();
+if('speechSynthesis' in window){ Voice.init(populateVoices); populateVoices(); }
+// 解锁音频上下文（移动端需用户手势）
+document.body.addEventListener('touchstart',()=>Audio.resume(),{once:true});
+document.body.addEventListener('click',()=>Audio.resume(),{once:true});
+</script>
+</body>
+</html>
